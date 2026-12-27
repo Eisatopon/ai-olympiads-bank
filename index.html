@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -571,6 +571,8 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "olympiad problems",
     "Hungarian AI Olympiad (HAIO)",
     "IOAI Philippines National Selection (IOAIPH)",
+    "Fizmat AI Olympiad (FAIO, Kazakhstan)",
+    "OBOIA, AI olympiad of NOIC - IA (Brazil)",
     "Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
@@ -590,6 +592,10 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "isBasedOn": [
     "https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad",
     "https://github.com/ioaiph/2026",
+    "https://github.com/faio-official/faio-2024",
+    "https://github.com/faio-official/faio-2025",
+    "https://github.com/faio-official/faio-2026",
+    "https://github.com/NOIC-IA/oboia",
     "https://github.com/OlimpiadaAI/I-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/II-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/III-OlimpiadaAI",
@@ -839,10 +845,10 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-theory-1';
+const DATA_VERSION = '20261227-faio-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
@@ -850,6 +856,8 @@ const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: k
 const COUNTRIES = [
     { key: 'haio', name: 'Hungary', flag: '🇭🇺', file: 'HAIO-problems.json', kind: 'years', scope: 'national', full: 'Hungarian AI Olympiad (HAIO, Magyar MI Diákolimpia): Summer Online Qualifier, Summer National Finals, Summer Camp Selection and Winter National Selection (2024–)' },
     { key: 'ioaiph', name: 'Philippines', flag: '🇵🇭', file: 'IOAIPH-problems.json', kind: 'years', scope: 'national', full: 'IOAI Philippines National Selection (IOAIPH): Semi-Finals, National Finals and Team Selection (2026–)' },
+    { key: 'faio', name: 'Kazakhstan', flag: '🇰🇿', file: 'FAIO-problems.json', kind: 'years', scope: 'national', full: 'Fizmat AI Olympiad (FAIO), Kazakhstan: Qualification Round and Finals (2024–)' },
+    { key: 'oboia', name: 'Brazil', flag: '🇧🇷', file: 'OBOIA-problems.json', kind: 'years', scope: 'national', full: 'OBOIA, the online artificial-intelligence olympiad of the student group NOIC - IA, Brazil (not the state olympiad) (2026–)' },
     { key: 'oai', name: 'Poland', flag: '🇵🇱', file: 'OAI-problems.json', kind: 'years', scope: 'national', full: 'Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji): Stage I, Stage II and Final (2024–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
@@ -1032,7 +1040,11 @@ const FENCE_RE = /^```([^`\n]*)\n([\s\S]*?)\n```[ \t]*$/gm;
 // Inline code `like_this()` (MathJax skips <code>); **bold** and *italic* emphasis as printed, outside code and math.
 // A literal asterisk is written \* in the transcriptions.
 const emphasis = s => s.replace(/\\\*/g, '\u0001').replace(/~~([^~\n$]+)~~/g, '<del>$1</del>').replace(/\*\*([^*\n$]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(“"])\*([^*\s$][^*\n$]*?)\*(?=[\s.,;:!?)”"]|$)/g, '$1<i>$2</i>').replace(/\u0001/g, '*');
-const inlineCode = x => x.split(/(`[^`\n]+`)/).map(s => /^`[^`\n]+`$/.test(s) ? `<code>${s.slice(1, -1)}</code>` : emphasis(s)).join('');
+// Code spans are set aside first, so that bold or italic text may contain them (**Input (`test.csv`):**).
+const inlineCode = x => {
+    const codes = [];
+    return emphasis(x.replace(/`([^`\n]+)`/g, (m, c) => `\u0004${codes.push(c) - 1}\u0004`)).replace(/\u0004(\d+)\u0004/g, (m, i) => `<code>${codes[+i]}</code>`);
+};
 // A table as printed (Markdown pipe table): a paragraph of lines | a | b |, the second line | --- | --- |.
 function tableRows(raw) {
     const lines = raw.split('\n');
@@ -1097,9 +1109,9 @@ function classifyStatement(text) {
     const topics = tests.filter(([, re]) => re.test(t)).map(([name]) => name);
     return topics.length ? topics.slice(0, 3) : ['Unclassified'];
 }
-// Task types: notebook (a solution notebook re-run on hidden data), output-only (submit predictions), written (theory round).
-const TASK_TYPES = ['notebook', 'output-only', 'written'];
-const TASK_TYPE_LABEL = {notebook: 'Notebook', 'output-only': 'Output-only', written: 'Written'};
+// Task types: notebook (a solution notebook re-run on hidden data), output-only (submit predictions), program (a classical program or function run on tests), written (theory round or short answer).
+const TASK_TYPES = ['notebook', 'output-only', 'program', 'written'];
+const TASK_TYPE_LABEL = {notebook: 'Notebook', 'output-only': 'Output-only', program: 'Programming', written: 'Written'};
 function topicFields(text, category, uid) {
     const reviewed = typeof topicOverrides !== 'undefined' && topicOverrides[uid];
     const topics = category ? [category] : sameStatement(reviewed, text) ? reviewed.topics : classifyStatement(text);
@@ -1873,6 +1885,8 @@ const ORGANISERS = {
     ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/'],
     oai: ['the Polish Artificial Intelligence Olympiad (OAI, University of Wrocław)', 'OAI (Poland)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://www.oai.edu.pl/', 'translated'],
     ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
+    faio: ['the Fizmat AI Olympiad (FAIO, Kazakhstan)', 'FAIO', 'Apache-2.0', 'https://github.com/faio-official/faio-2026/blob/main/LICENSE', 'https://faio.kz/'],
+    oboia: ['OBOIA (NOIC - IA, Brazil)', 'NOIC - IA', 'MIT', 'https://github.com/NOIC-IA/oboia/blob/main/LICENSE', 'https://github.com/NOIC-IA/oboia'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
 // HAIO papers published in Hungarian only (the theory rounds): the English text is our translation.

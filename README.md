@@ -10,7 +10,7 @@ This repository holds only the files the site loads. The tasks remain the work o
 
 © 2026 eisatopon.gr. All rights reserved for the selection, organisation, classification and code of the bank. No licence is granted for them: this repository is public only so that it can serve the site.
 
-Task statements published by their organisers under an open licence keep that licence, and nothing here limits it. The IOAI task statements and figures are © IOAI (International Olympiad in Artificial Intelligence), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); sources: [IOAI-isc/IOAI-2025](https://github.com/IOAI-isc/IOAI-2025) and [IOAI-isc/IOAI-2026](https://github.com/IOAI-isc/IOAI-2026). Changes made here: formatting only (Markdown converted to the bank's format, figures resized).
+Task statements published by their organisers under an open licence keep that licence, and nothing here limits it. The IOAI task statements and figures are © IOAI (International Olympiad in Artificial Intelligence), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); sources: [IOAI-isc/IOAI-2025](https://github.com/IOAI-isc/IOAI-2025) and [IOAI-isc/IOAI-2026](https://github.com/IOAI-isc/IOAI-2026). Changes made here: formatting only (Markdown converted to the bank's format, figures resized). The other rows keep the licences of their organisers, named on every card and in the terms of use: HAIO and OAI (CC BY-NC-SA 4.0), IOAI Philippines and OBOIA (MIT), FAIO (Apache-2.0).
 
 Without written permission from eisatopon.gr you may not download the rest of the collection in bulk or with automated tools (scraping, crawling, mirroring), republish a substantial part of it elsewhere or build a derivative task bank from it.
 
