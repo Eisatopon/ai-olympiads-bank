@@ -1,1 +1,1 @@
-{"schema_version":1,"files":{"IOAI-problems.json":{"total":23,"years":{"2024":3,"2025":11,"2026":9},"name":"International Olympiad in Artificial Intelligence (IOAI)"}}}
+{"schema_version":1,"files":{"HAIO-problems.json":{"total":24,"years":{"2024":10,"2025":5,"2026":9},"name":"Hungarian AI Olympiad (HAIO)"},"IOAI-problems.json":{"total":23,"years":{"2024":3,"2025":11,"2026":9},"name":"International Olympiad in Artificial Intelligence (IOAI)"}}}

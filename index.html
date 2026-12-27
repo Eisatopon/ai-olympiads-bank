@@ -563,12 +563,13 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
     "machine learning",
     "olympiad problems",
+    "Hungarian AI Olympiad (HAIO)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
    "creator": {
@@ -585,6 +586,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "license": "https://talos.eisatopon.gr/terms.html",
    "inLanguage": "en",
    "isBasedOn": [
+    "https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad",
     "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
     "https://github.com/IOAI-isc/IOAI-2026"
@@ -831,15 +833,16 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-ioai-3';
+const DATA_VERSION = '20261227-haio-2';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world' };
+const REGION_OF = { ioai: 'world', haio: 'europe' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
 
 const COUNTRIES = [
+    { key: 'haio', name: 'Hungary', flag: '🇭🇺', file: 'HAIO-problems.json', kind: 'years', scope: 'national', full: 'Hungarian AI Olympiad (HAIO, Magyar MI Diákolimpia): Summer Online Qualifier, Summer National Finals, Summer Camp Selection and Winter National Selection (2024–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
 COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -931,7 +934,7 @@ function typesetVisible(root) {
 // Likes and view counts (Cloudflare Worker nob-stats + D1). Loaded after the cards are drawn, only for
 // cards near the screen, in one small batched request; if the service is slow or down nothing is shown.
 // Off until the shared worker accepts the prefix ai- (docs/FOR-COORDINATOR.md); then: 'https://nob-stats.sokkorom.workers.dev'.
-const STATS_URL = '';
+const STATS_URL = 'https://nob-stats.sokkorom.workers.dev';
 // Shared with the other banks (same worker and origin): artificial-intelligence uids are sent with the prefix ai-.
 const statsId = uid => 'ai-' + uid;
 const statsStore = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
@@ -1859,7 +1862,8 @@ function safeSourceUrl(value) {
 /* Per-task rights line, kept short (shown on cards, in print, in Ask AI prompts and in shared copies). */
 const ORGANISERS = {
     // [organiser, short credit, licence, licence URL, source URL]
-    ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/']
+    ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/'],
+    haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
 function organiserOf(key, year) {
     return ORGANISERS[key] || null;
@@ -2513,8 +2517,8 @@ async function copyAiPrompt() {
 /* ---------- Share one problem ----------
    Links go through the share worker (workers/share): its page carries the problem's title and statement
    for link previews and sends people on to ?p=<uid>. */
-// ?p=<uid> until the shared share worker serves talos.eisatopon.gr/p/<uid> (docs/FOR-COORDINATOR.md).
-const SHARE_URL = 'https://talos.eisatopon.gr/?p=';
+// The shared share worker (route talos, live 27 Dec 2026) serves talos.eisatopon.gr/p/<uid>.
+const SHARE_URL = 'https://talos.eisatopon.gr/p/';
 function problemLabel(p) {
     const c = CBY[p.country];
     return `${c.flag} ${c.name} ${p.year}${p.paperLabel ? `, ${p.paperLabel}` : p.day ? `, Day ${p.day}` : ''} – Problem ${p.num}`;
