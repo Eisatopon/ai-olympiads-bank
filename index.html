@@ -563,13 +563,14 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
     "machine learning",
     "olympiad problems",
     "Hungarian AI Olympiad (HAIO)",
+    "IOAI Philippines National Selection (IOAIPH)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
    "creator": {
@@ -587,6 +588,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "inLanguage": "en",
    "isBasedOn": [
     "https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad",
+    "https://github.com/ioaiph/2026",
     "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
     "https://github.com/IOAI-isc/IOAI-2026"
@@ -833,16 +835,17 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-haio-2';
+const DATA_VERSION = '20261227-ioaiph-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
 
 const COUNTRIES = [
     { key: 'haio', name: 'Hungary', flag: '🇭🇺', file: 'HAIO-problems.json', kind: 'years', scope: 'national', full: 'Hungarian AI Olympiad (HAIO, Magyar MI Diákolimpia): Summer Online Qualifier, Summer National Finals, Summer Camp Selection and Winter National Selection (2024–)' },
+    { key: 'ioaiph', name: 'Philippines', flag: '🇵🇭', file: 'IOAIPH-problems.json', kind: 'years', scope: 'national', full: 'IOAI Philippines National Selection (IOAIPH): Semi-Finals, National Finals and Team Selection (2026–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
 COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -1863,6 +1866,7 @@ function safeSourceUrl(value) {
 const ORGANISERS = {
     // [organiser, short credit, licence, licence URL, source URL]
     ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/'],
+    ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
 function organiserOf(key, year) {
