@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2025–2026, from the official archives of the organisers. Competitions: International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -574,7 +574,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "creator": {
     "@id": "https://www.eisatopon.gr/#org"
    },
-   "temporalCoverage": "2025/2026",
+   "temporalCoverage": "2024/2026",
    "variableMeasured": [
     "competition",
     "year",
@@ -585,6 +585,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "license": "https://talos.eisatopon.gr/terms.html",
    "inLanguage": "en",
    "isBasedOn": [
+    "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
     "https://github.com/IOAI-isc/IOAI-2026"
    ]
@@ -830,8 +831,8 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-ioai-1';
-const FIRST = 2025, LAST = 2026;
+const DATA_VERSION = '20261227-ioai-2';
+const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
 const REGION_OF = { ioai: 'world' };
 const regionOf = key => REGION_OF[key] || 'other';
@@ -839,7 +840,7 @@ const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
 
 const COUNTRIES = [
-    { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI), Individual Contest' },
+    { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest (2025–) and Scientific Round, on-site stage (2024)' },
 ];
 COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 /* Visitor's country first (owner, 19 Dec 2026, all banks): the country is guessed from the device's time zone
@@ -1858,7 +1859,7 @@ function safeSourceUrl(value) {
 /* Per-task rights line, kept short (shown on cards, in print, in Ask AI prompts and in shared copies). */
 const ORGANISERS = {
     // [organiser, short credit, licence, licence URL, source URL]
-    ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://github.com/IOAI-isc']
+    ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/']
 };
 function organiserOf(key, year) {
     return ORGANISERS[key] || null;
