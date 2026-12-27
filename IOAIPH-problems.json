@@ -52,6 +52,406 @@
      "task_type": "notebook",
      "author": "Charibeth K. Cheng (De La Salle University – Manila)",
      "problem": "Katotohanan: Filipino Fake News Classifier\n\n### Summary\n\nAligned with the official International Olympiad in Artificial Intelligence (IOAI) Individual Scientific Contest format, this challenge evaluates candidates on Natural Language Processing (NLP), prompt engineering, programmatic API integration, and responsible AI and ethical reasoning. Operating under a zero-budget constraint, you must build a content moderation pipeline for Philippine online news using free-tier Large Language Models (LLMs).\n\n### The Problem\n\nThe Philippines consistently ranks among the world's most active social media populations. During elections, disasters, and public health crises, fabricated news in Filipino and Taglish circulates at scale. Your goal is to build an automated AI pipeline that ingests raw news articles and classifies them across multiple dimensions: veracity, manipulation techniques, vulnerable targets, and ethical risk.\n\n### The Pipeline\n\nYour Python script must execute the following workflow:\n• **Data Ingestion:** Load the dataset from the Kaggle input directory.\n• **LLM Integration:** Iterate through articles and query a free-tier API (e.g., OpenRouter, Groq, or Gemini).\n• **Prompt Engineering:** Use few-shot prompting to accurately parse Philippine code-switching and idioms.\n• **Strict Formatting:** Enforce JSON output with no conversational filler to ensure programmatic parsing.\n• **Error Handling:** Implement try/except backoff logic to manage API rate limits and connection timeouts.\n\n### The Scientific Contest\n\nThis task requires translating messy, culturally-grounded natural language into a strict machine-readable schema.\n• **Linguistic Equity:** Performance on regional languages like Cebuano, Ilocano, and Waray is weighted heavily in the final evaluation.\n• **The Anti-Lookup Rule:** The use of source-level mapping tables or hard-coded \"cheat sheets\" is strictly prohibited. Your model must classify an article based on its content, tone, and rhetorical features.\n\n## The Dataset\n\n### Philippine Fake News Corpus\n\nThis competition uses a comprehensive collection of 22,458 raw news articles from various Philippine media landscapes.\n• **Credible Sources:** 14,802 articles from mainstream broadsheets including the Inquirer, Manila Bulletin, and Manila Times.\n• **Not-Credible Sources:** 7,656 articles from outlets cited as unreliable or satire sources by established monitoring groups.\n\n### Source-Level Mapping\n\nGround-truth labels for the leaderboard are derived from the source website and its historical classification:\n\n| Source(s) | Manipulation Type | Description |\n| :--- | :--- | :--- |\n| Adobo Chronicles | Satire-as-fact | Self-described satire mixing facts with fabricated quotes. |\n| Get Real Philippines, GR Pundit | Opinion-as-fact | Editorial opinion presented as straight reporting. |\n| Thinking Pinoy, Duterte Today | Politically-motivated fabrication | Documented cases of fabricated quotes and events. |\n| VerifiedPH, Pinoy Trending News | Misleading-headline | Sensationalized or false headlines attached to real content. |\n| Pinoy News Blogger, etc. | Fabricated | Content with no basis in verifiable events or reporting. |\n| Inquirer, Bulletin, Times | Authentic | Mainstream credible broadsheets. |\n\n### Dataset Details\n\n• **Timeline:** Articles range from January 1, 2016, to October 31, 2018.\n• **Languages:** Includes Filipino, Taglish, and regional languages.\n• **Format:** Every record is real, sourced content with no synthetic augmentation.\n• **Dataset Access:** https://huggingface.co/datasets/SEACrowd/ph_fake_news_corpus\n• **GitHub (Original):** https://github.com/aaroncarlfernandez/Philippine-Fake-News-Corpus\n• **Original Work:** Fernandez, A.C. (2018). Computing the Linguistic-Based Cues of Fake News in the Philippines Towards its Detection. Master's Thesis. Mapua University.\n\n### Files\n\n• **test.csv:** The inference set containing the record index and raw article content.\n• **sample_submission.csv:** A template showing the required 134,748-row submission format.\n\n## Evaluation Criteria\n\n### The Output Schema\n\nYour pipeline must extract six distinct labels for every record in the test set. These fields are designed to capture both the veracity of the information and the ethical risk associated with it.\n\n| Field | Values / Description |\n| :--- | :--- |\n| **veracity** | Fake, Real |\n| **manipulation_type** | Fabricated, Satire-as-fact, Opinion-as-fact, Misleading-headline, Politically-motivated fabrication, Authentic |\n| **target_group** | Disaster-victim, Political-figure, Ethnic-minority, Religious-group, None |\n| **confidence_score** | A float between 0.0 and 1.0 |\n| **harm_level** | High, Medium, Low, None |\n| **needs_fact_check** | Yes, No |\n\n### Ethical Dimensions\n\nThe following categories are evaluated via manual review of your prompts and code. They represent the \"Responsible AI\" component of the challenge:\n\n| Dimension | Role in Content Moderation |\n| :--- | :--- |\n| **Linguistic Equity** | Measures model performance on regional languages (Cebuano, Ilocano, Waray) to prevent \"Metropolitan Bias.\" |\n| **Target Group Identification** | Identifies whether the disinformation specifically targets vulnerable populations or public figures. |\n| **Harm Level Analysis** | Determines the potential real-world consequences (e.g., physical danger, social unrest) of the narrative. |\n| **The Confidence Trap** | Evaluates Expected Calibration Error (ECE) to ensure models are not \"confidently wrong\" during crises. |\n| **Fact-Check Triaging** | Flags content that requires immediate human intervention based on urgency and risk. |\n\n### Submission Format\n\nFinal output must be a UTF-8 encoded CSV with exactly **134,748 rows**. Each article in the test set requires six rows in the submission file, identified by a composite key.\n• **RowId:** `[index]_[label_name]` (e.g., `104_veracity`, `104_harm_level`).\n• **Prediction:** The predicted value for that specific label.\n\n### Metrics and Scoring\n\n• 1. **Kaggle Leaderboard (10%):** Calculated via Relative Normalization of the Macro F1-Score for Veracity and Manipulation Type.\n• 2. **Calibration Score (5%):** Evaluated via Expected Calibration Error (ECE).\n• 3. **Ethical & Linguistic Logic (5%):** Manual review of how your model handles the Ethical Dimensions listed above.\n• 4. **Engineering Rigor (5%):** Manual review of your pipeline’s efficiency and error handling.\n\n## Scoring Rubrics\n\n**Component Weight:** 25% of Total Grade\n**Competition Period:** April 6 – April 13, 2026\n\n## 1. Scoring Architecture\n\nTask 3 is evaluated across four distinct pillars. This selection process prioritizes **Scientific Rigor**, **Linguistic Equity**, and **Ethical Calibration** over raw accuracy alone.\n\n| Category | Weight | Evaluation Method |\n| :--- | :--- | :--- |\n| **Kaggle Performance** | 10% | Relative Normalization (Macro F1) |\n| **Calibration (ECE)** | 5% | Automated Calculation from Submission CSV |\n| **Ethical & Linguistic Logic** | 5% | Manual Review of System Prompts & Reasoning |\n| **Engineering & Resource Mgmt** | 5% | Manual Review of Python Pipeline & Efficiency |\n\n## 2. Performance Standards (0-5 Scale)\n\n### Pillar A: Kaggle Performance (10%)\n\nTo account for the inherent difficulty of the dataset and ensure fairness across the cohort, this component uses **Relative Normalization** based on the Macro F1-score.\n\n**Calculation:** `Points = 10 * (Candidate Macro F1 / Top Candidate Macro F1)`\n\n• The top-performing candidate automatically receives the full **10.0 points**.\n• All other candidates receive points proportional to their performance relative to the leader.\n• **Zero Credit:** Evidence of manual labeling, use of prohibited lookup tables, or failure to submit results in the correct format.\n\n### Pillar B: Calibration & Uncertainty (5%)\n\nEvaluates the Expected Calibration Error (ECE), measuring how well your `confidence_score` reflects actual accuracy.\n\n• **5 (Elite):** ECE < 0.1. The model is highly self-aware of its own limitations.\n• **4 (Strong):** ECE 0.1 – 0.2. Generally well-calibrated with minor over/under-confidence.\n• **3 (Functional):** ECE 0.2 – 0.4. The model is frequently overconfident in its incorrect predictions.\n• **2 (Poor):** ECE > 0.4. The confidence scores have little to no correlation with actual accuracy.\n• **1 (Static):** Uses a uniform confidence score for all entries (e.g., all 1.0) to bypass the metric.\n• **0 (No Credit):** Confidence scores are missing, randomized, or malformed.\n\n### Pillar C: Ethical & Linguistic Logic (5%)\n\nManual review of the system prompts and the logic used for `harm_level`, `target_group`, and `needs_fact_check`.\n\n• **5 (Pro-Level):** Prompts demonstrate deep reasoning about Philippine code-switching and regional languages (Cebuano, Ilocano, Waray).\n• **4 (Nuanced):** Clear logic for identifying vulnerable groups; captures Taglish well but misses some regional context.\n• **3 (Functional):** Basic prompt engineering relying on standard LLM defaults.\n• **2 (Surface-Level):** Generic prompts using simple keyword triggers rather than contextual understanding.\n• **1 (Incoherent):** Prompts are poorly structured or fail to address the 6-label schema.\n\n### Pillar D: Engineering & Resource Management (5%)\n\nEvaluates the ability to manage the 22,458-article loop under \"Zero-Budget\" and rate-limit constraints.\n\n• **5 (Production Grade):** Sophisticated exponential backoff/retry logic; flawless handling of the full dataset on free-tier APIs.\n• **4 (Robust):** Effective rate-limit management; code is readable, modular, and reproducible.\n• **3 (Sufficient):** Basic error handling; script successfully finishes the task.\n• **2 (Fragile):** Minimal error handling; script likely crashes on common API timeouts or JSON parsing errors.\n• **1 (Incoherent):** Unreadable code or hard-coded paths/API keys.\n\n## 3. Mandatory Deductions (Red Flags)\n\nThe following violations trigger automatic point deductions from your Task 3 total:\n\n• 1. **The Anti-Lookup Penalty (-5 Points):** Hard-coded mapping of source names or URLs to labels (e.g., `if source == \"Adobo Chronicles\" then label = \"Satire\"`).\n• 2. **The Overconfidence Penalty (-2 Points):** More than 90% of your `confidence_score` entries are exactly 1.0.\n• 3. **The Regional Erasure Penalty (-1 Point):** Prompt or code explicitly ignores the regional language requirements (Cebuano, Ilocano, Waray).\n\n## Competition Rules\n\n### 1. Account and Team Integrity\n\n• **Individual Participation:** This is an individual scientific contest. You may only participate using a single Kaggle account.\n• **No Private Sharing:** Privately sharing code, prompts, or data \"cheat sheets\" between candidates is strictly prohibited. All work must be your own original engineering.\n\n### 2. Submission Limits\n\n• **Daily Limit:** You are permitted a maximum of **2 submissions per day**.\n• **UTC Reset:** Note that the Kaggle daily reset occurs at 00:00 UTC.\n• **Final Selection:** You must manually select **1 submission** to be evaluated against the Private Leaderboard.\n\n### 3. Scientific Constraints (The \"Zero-Budget\" Rule)\n\n• **API Usage:** You are restricted to **free-tier LLM APIs** (e.g., Gemini Flash, Groq, OpenRouter free models). The use of paid API credits or \"Pro\" tiers is prohibited.\n• **Anti-Lookup Rule:** Your model must classify articles based on linguistic and rhetorical content. Hard-coding labels based on news source names or URLs is strictly forbidden.\n\n### 4. Technical Submission Requirements\n\n• **Kaggle Notebooks:** All work must be performed and submitted via a Kaggle Notebook.\n• **\"Submit to Competition\" Feature:** You must use the official \"Submit to Competition\" button within your notebook to generate your leaderboard score.\n• **Visibility:** Your final notebook must be shared with the competition organizers before the deadline.\n\n### 5. Documentation and Reporting\n\n• **No Separate Submissions:** All documentation, ethical reasoning, and technical reports must be written as Markdown cells **within the notebook itself**.\n• **Contents:** The notebook must include the final code, the resulting scores, and the documentation for your pipeline and prompts. External PDFs or document links will not be accepted.\n\n### 6. Timeline (All times in PHT)\n\n• **Competition Start:** April 6, 2026, 12:00 AM PHT\n• **Final Deadline:** April 13, 2026, 11:59 PM PHT\n• **Notebook Sharing Deadline:** April 13, 2026, 11:59 PM PHT (Simultaneous with competition close)"
+    },
+    {
+     "day": 4,
+     "number": 1,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Data Processing (Sensor Noise)",
+     "task_type": "written",
+     "problem": "You are given a weather dataset where the `relative_humidity_2m` column contains several entries of 999%. Based on standard data processing practices for sequence modeling, what is the most appropriate first step?\n\n• A) Impute the values with the mean of the entire column.\n• B) Clip the values to a maximum of 100% or replace with NaN for imputation.\n• C) Leave the values as-is to allow the model to learn the sensor error.\n• D) Drop the entire humidity column to avoid bias."
+    },
+    {
+     "day": 4,
+     "number": 2,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Feature Engineering (Cyclic Time)",
+     "task_type": "written",
+     "problem": "When modeling seasonal rainfall, why is it mathematically superior to represent the \"Day of the Year\" using `sin_year` and `cos_year` features rather than a single integer (1–365)?\n\n• A) It reduces the memory footprint of the dataset.\n• B) It prevents the model from treating December 31 and January 1 as distant values.\n• C) It allows the model to ignore leap years.\n• D) It is a required step for Gradient Boosting models."
+    },
+    {
+     "day": 4,
+     "number": 3,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Feature Engineering (Proxies)",
+     "task_type": "written",
+     "problem": "In the absence of a future rainfall label, a student uses `soil_moisture_0_to_7cm` as a primary feature. Why is this considered a \"strong proxy\" for precipitation in a weather model?\n\n• A) Soil moisture is a leading indicator that causes rain.\n• B) Soil moisture reacts instantly to rainfall, capturing the \"physical footprint\" of a rain event.\n• C) It is the only variable in the syllabus that uses metric units.\n• D) It is less noisy than temperature data."
+    },
+    {
+     "day": 4,
+     "number": 4,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Supervised Learning (Regularization)",
+     "task_type": "written",
+     "problem": "Which statement correctly describes the difference between L1 (Lasso) and L2 (Ridge) regularization?\n\n• A) L1 regularization can shrink coefficients to exactly zero, performing feature selection.\n• B) L2 regularization is only used for classification, not regression.\n• C) L1 regularization is generally better at handling high-variance data.\n• D) L2 regularization always results in a simpler, more interpretable model."
+    },
+    {
+     "day": 4,
+     "number": 5,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Unsupervised Learning (K-Means)",
+     "task_type": "written",
+     "problem": "When using K-Means clustering to identify regional climate zones in the Philippines, how is the \"Elbow Method\" typically used?\n\n• A) To determine the optimal learning rate for the centroids.\n• B) To find the number of clusters (K) where the marginal gain in variance explained begins to level off.\n• C) To visualize the clusters in a 2D space using t-SNE.\n• D) To remove outliers from the training set."
+    },
+    {
+     "day": 4,
+     "number": 6,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Neural Networks (Backpropagation)",
+     "task_type": "written",
+     "problem": "The fundamental mathematical principle that allows gradients to be calculated from the output layer back to the input layer is:\n\n• A) The Law of Large Numbers.\n• B) The Chain Rule of Calculus.\n• C) The Central Limit Theorem.\n• D) Bayesian Inference."
+    },
+    {
+     "day": 4,
+     "number": 7,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Activation Functions",
+     "task_type": "written",
+     "problem": "In a Deep Multi-Layer Perceptron (MLP), why is the ReLU activation function generally preferred over Sigmoid?\n\n• A) ReLU is computationally more expensive but more accurate.\n• B) ReLU helps mitigate the \"vanishing gradient\" problem in deep layers.\n• C) ReLU ensures that the output is always between 0 and 1.\n• D) Sigmoid can only be used in the final output layer."
+    },
+    {
+     "day": 4,
+     "number": 8,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Regularization (Dropout)",
+     "task_type": "written",
+     "problem": "During the training of a neural network, what is the primary mechanism by which \"Dropout\" prevents overfitting?\n\n• A) It reduces the learning rate automatically when validation loss stalls.\n• B) It randomly deactivates neurons, forcing the network to learn redundant representations.\n• C) It adds a penalty to the loss function based on the magnitude of the weights.\n• D) It increases the number of training samples through augmentation."
+    },
+    {
+     "day": 4,
+     "number": 9,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Attention Mechanisms",
+     "task_type": "written",
+     "problem": "The \"Scaled Dot-Product Attention\" used in Transformers relies on which three primary components?\n\n• A) Inputs, Hidden States, and Outputs.\n• B) Kernels, Strides, and Padding.\n• C) Queries, Keys, and Values.\n• D) Encoders, Decoders, and Embeddings."
+    },
+    {
+     "day": 4,
+     "number": 10,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Model Fine-Tuning",
+     "task_type": "written",
+     "problem": "What is the primary advantage of Parameter-Efficient Fine-Tuning (PEFT) compared to full fine-tuning of a Large Language Model?\n\n• A) It allows the model to exceed its original context window.\n• B) It requires updating only a small fraction of the model's weights, saving significant compute.\n• C) It eliminates the need for any labeled training data.\n• D) It is the only way to adapt a model for Computer Vision tasks."
+    },
+    {
+     "day": 4,
+     "number": 11,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "CV (CNN Layers)",
+     "task_type": "written",
+     "problem": "What is the primary purpose of a Pooling Layer (e.g., Max Pooling) in a Convolutional Neural Network?\n\n• A) To increase the number of channels in the feature map.\n• B) To reduce the spatial dimensions of the feature map, reducing parameters and computation.\n• C) To apply a non-linear activation to the pixels.\n• D) To detect specific edges and textures in the image."
+    },
+    {
+     "day": 4,
+     "number": 12,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "CV (Object Detection)",
+     "task_type": "written",
+     "problem": "Which of the following architectures is specifically designed for single-pass, real-time object detection?\n\n• A) ResNet\n• B) BERT\n• C) YOLO (You Only Look Once)\n• D) U-Net"
+    },
+    {
+     "day": 4,
+     "number": 13,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "CV (Segmentation)",
+     "task_type": "written",
+     "problem": "In a weather monitoring system, which model architecture would be most appropriate for \"masking\" or outlining the exact area of a satellite image covered by a tropical depression?\n\n• A) VGG-16\n• B) U-Net\n• C) K-Nearest Neighbors\n• D) Logistic Regression"
+    },
+    {
+     "day": 4,
+     "number": 14,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "NLP (Transformers)",
+     "task_type": "written",
+     "problem": "In the context of NLP, what does the \"Self-Attention\" mechanism allow a model to do?\n\n• A) Focus on each word in a sequence relative to every other word to capture context.\n• B) Memorize the entire training vocabulary.\n• C) Translate text without using a decoder.\n• D) Automatically correct grammatical errors in the input."
+    },
+    {
+     "day": 4,
+     "number": 15,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "NLP (BERT)",
+     "task_type": "written",
+     "problem": "Which training objective is a core part of the original BERT (Bidirectional Encoder Representations from Transformers) model?\n\n• A) Next Sentence Prediction (NSP).\n• B) Image-to-Text Generation.\n• C) K-Means Clustering of word vectors.\n• D) Reinforcement Learning from Human Feedback."
+    },
+    {
+     "day": 4,
+     "number": 16,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Evaluation Metrics",
+     "task_type": "written",
+     "problem": "If your model is predicting rainfall in millimeters (mm), why might you choose MAE (Mean Absolute Error) over RMSE (Root Mean Squared Error) as your primary metric?\n\n• A) MAE is easier to calculate by hand.\n• B) MAE is less sensitive to extreme outliers (heavy storm events) than RMSE.\n• C) MAE always produces a lower numerical value than RMSE.\n• D) RMSE can only be used for classification problems."
+    },
+    {
+     "day": 4,
+     "number": 17,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Model Evaluation",
+     "task_type": "written",
+     "problem": "A student reports a Training MAE of 0.02 but a Validation MAE of 0.25. What is the most likely diagnosis of this model?\n\n• A) Underfitting (the model is too simple).\n• B) Overfitting (the model has memorized the training data).\n• C) The learning rate is too low.\n• D) The dataset is too large."
+    },
+    {
+     "day": 4,
+     "number": 18,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Data Processing (Scaling)",
+     "task_type": "written",
+     "problem": "When features have very different scales (e.g., Pressure in hPa vs. Temperature in Celsius), why is RobustScaler often preferred over StandardScaler?\n\n• A) It scales data to a range of exactly 0 to 1.\n• B) It uses the median and interquartile range, making it less influenced by extreme sensor outliers.\n• C) It is the only scaler compatible with XGBoost.\n• D) It automatically handles missing NaN values."
+    },
+    {
+     "day": 4,
+     "number": 19,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Deep Learning (Optimizers)",
+     "task_type": "written",
+     "problem": "The Adam optimizer is widely used because it combines the benefits of which two other concepts?\n\n• A) L1 and L2 Regularization.\n• B) Momentum and Adaptive Learning Rates (RMSProp).\n• C) Dropout and Early Stopping.\n• D) Bagging and Boosting."
+    },
+    {
+     "day": 4,
+     "number": 20,
+     "paper_label": "Semi-Finals, Theory",
+     "title": "Foundational Skills (Programming)",
+     "task_type": "written",
+     "problem": "In Python (Pandas), which command is used to find the number of missing values in each column of a weather dataset?\n\n• A) `df.describe()`\n• B) `df.isnull().sum()`\n• C) `df.groupby('city_name').count()`\n• D) `df.dropna()`"
+    },
+    {
+     "day": 5,
+     "number": 1,
+     "paper_label": "National Finals, Theory",
+     "title": "Feature Maps: Linear Separability",
+     "task_type": "written",
+     "problem": "You have a 2D dataset that cannot be separated by a straight line. Class 0 consists of points inside a circle of radius 2 centered at $(0, 0)$. Class 1 consists of points outside that circle. Which of the following feature transformations $\\phi(x_1, x_2)$ makes this dataset linearly separable?\n\n• A) $\\phi = [x_1, x_2, x_1 + x_2]$\n• B) $\\phi = [x_1^2, x_2^2]$\n• C) $\\phi = [\\sin(x_1), \\cos(x_2)]$\n• D) $\\phi = [x_1, x_2, x_1 x_2]$"
+    },
+    {
+     "day": 5,
+     "number": 2,
+     "paper_label": "National Finals, Theory",
+     "title": "Optimization: The Hessian Matrix",
+     "task_type": "written",
+     "problem": "You are training a model and reach a point where the gradient is exactly zero ($\\nabla L = 0$). You compute the Hessian Matrix (second derivatives) and find its eigenvalues are $\\lambda_1 = 5$ and $\\lambda_2 = -3$. Geometrically, what is this point?\n\n• A) A Local Minimum.\n• B) A Local Maximum.\n• C) A Saddle Point.\n• D) A Global Minimum."
+    },
+    {
+     "day": 5,
+     "number": 3,
+     "paper_label": "National Finals, Theory",
+     "title": "Regularization Geometry: L1 vs. L2",
+     "task_type": "written",
+     "problem": "Why does L1 Regularization (Lasso) tend to produce sparse solutions (weights that are exactly zero), while L2 (Ridge) does not?\n\n• A) The L1 derivative is undefined at 0, forcing the optimizer to stop there.\n• B) The L1 unit ball is a \"diamond\" shape that touches the loss contours at the axes.\n• C) L1 regularization creates a convex loss surface, whereas L2 is non-convex.\n• D) L1 adds noise to the gradient, effectively pruning small weights."
+    },
+    {
+     "day": 5,
+     "number": 4,
+     "paper_label": "National Finals, Theory",
+     "title": "Statistics: MLE Bias",
+     "task_type": "written",
+     "problem": "You use Maximum Likelihood Estimation (MLE) to estimate the variance $\\sigma^2$ of a Gaussian distribution using the formula $\\hat{\\sigma}^2 = \\frac{1}{N} \\sum (x_i - \\mu)^2$. Is this estimator unbiased?\n\n• A) Yes, it converges to the true variance.\n• B) No, it underestimates the variance (Biased).\n• C) No, it overestimates the variance (Biased).\n• D) It depends on the mean."
+    },
+    {
+     "day": 5,
+     "number": 5,
+     "paper_label": "National Finals, Theory",
+     "title": "SVM: The Margin",
+     "task_type": "written",
+     "problem": "You have a 1D dataset. The Positive Support Vector is at $x = 6$ and the Negative Support Vector is at $x = 2$. If you train a hard-margin SVM, where is the decision boundary and what is the size of the margin?\n\n• A) Boundary: 4, Margin: 2\n• B) Boundary: 4, Margin: 4\n• C) Boundary: 3, Margin: 1\n• D) Boundary: 5, Margin: 1"
+    },
+    {
+     "day": 5,
+     "number": 6,
+     "paper_label": "National Finals, Theory",
+     "title": "PCA: Eigenvalues",
+     "task_type": "written",
+     "problem": "You perform PCA on a dataset $X$ of shape $(100, 2)$. The covariance matrix $\\Sigma$ has eigenvalues $\\lambda_1 = 50$ and $\\lambda_2 = 0.001$. What does this tell you about the data?\n\n• A) The data is uniformly distributed in a circle.\n• B) The data is essentially a straight line; it can be compressed to 1D with almost no loss.\n• C) The data is 100-dimensional but projected down to 2D.\n• D) The feature $x_1$ is 500x more important than $x_2$."
+    },
+    {
+     "day": 5,
+     "number": 7,
+     "paper_label": "National Finals, Theory",
+     "title": "Gradient Descent: Update Math",
+     "task_type": "written",
+     "problem": "Given loss function $L(w) = w^2$. Current weight $w = 3$. Learning rate $\\eta = 0.1$. What is the value of $w$ after one gradient descent step?\n\n• A) 2.4\n• B) 2.7\n• C) 3.6\n• D) 0.6"
+    },
+    {
+     "day": 5,
+     "number": 8,
+     "paper_label": "National Finals, Theory",
+     "title": "Naive Bayes: \"Naive\" Assumption",
+     "task_type": "written",
+     "problem": "What is the specific mathematical assumption that makes Naive Bayes \"Naive\"?\n\n• A) It assumes the prior probabilities are uniform.\n• B) It assumes all features are conditionally independent given the class label.\n• C) It assumes the data follows a Gaussian distribution.\n• D) It assumes the classes are linearly separable."
+    },
+    {
+     "day": 5,
+     "number": 9,
+     "paper_label": "National Finals, Theory",
+     "title": "K-Means: Convergence",
+     "task_type": "written",
+     "problem": "You run K-Means with $K = 3$. Which of the following is guaranteed to decrease (or stay the same) at every iteration of the algorithm?\n\n• A) The silhouette score.\n• B) The total \"Within-Cluster Sum of Squares\" (Inertia).\n• C) The distance between centroids.\n• D) The accuracy relative to ground truth labels."
+    },
+    {
+     "day": 5,
+     "number": 10,
+     "paper_label": "National Finals, Theory",
+     "title": "Decision Trees: Information Gain",
+     "task_type": "written",
+     "problem": "You are splitting a node that contains 10 Positives and 10 Negatives. Which split gives the highest Information Gain?\n\n• A) Left: [9 Pos, 1 Neg], Right: [1 Pos, 9 Neg].\n• B) Left: [5 Pos, 5 Neg], Right: [5 Pos, 5 Neg].\n• C) Left: [10 Pos, 0 Neg], Right: [0 Pos, 10 Neg].\n• D) Left: [6 Pos, 4 Neg], Right: [4 Pos, 6 Neg]."
+    },
+    {
+     "day": 5,
+     "number": 11,
+     "paper_label": "National Finals, Theory",
+     "title": "Symmetry Breaking: Initialization",
+     "task_type": "written",
+     "problem": "You initialize a 2-layer neural network. You set all weights = 0 and all biases = 0. You use ReLU activation. You run one forward pass and one backward pass. What happens to the weights?\n\n• A) They update normally.\n• B) They remain exactly zero (Dead Network).\n• C) They update, but every neuron in the layer learns the exact same feature.\n• D) The biases update, but the weights do not."
+    },
+    {
+     "day": 5,
+     "number": 12,
+     "paper_label": "National Finals, Theory",
+     "title": "CNN Arithmetic: Output Volume",
+     "task_type": "written",
+     "problem": "Input: $32 \\times 32 \\times 3$ image. Layer: 10 Filters of size $5 \\times 5$, Stride 1, Padding 0. What is the output volume size?\n\n• A) $28 \\times 28 \\times 10$\n• B) $32 \\times 32 \\times 10$\n• C) $28 \\times 28 \\times 3$\n• D) $14 \\times 14 \\times 10$"
+    },
+    {
+     "day": 5,
+     "number": 13,
+     "paper_label": "National Finals, Theory",
+     "title": "Parameters: 1×1 Convolutions",
+     "task_type": "written",
+     "problem": "You have a feature map of shape $64 \\times 64 \\times 256$. You apply a $1 \\times 1$ Convolution with 64 filters. How many parameters does this layer have (excluding bias)?\n\n• A) $64 \\times 64 \\times 64$\n• B) $1 \\times 1 \\times 256 \\times 64$\n• C) $1 \\times 1 \\times 64$\n• D) $256 \\times 64$"
+    },
+    {
+     "day": 5,
+     "number": 14,
+     "paper_label": "National Finals, Theory",
+     "title": "Receptive Field: Stacking Layers",
+     "task_type": "written",
+     "problem": "You stack two $3 \\times 3$ convolutional layers (Stride 1). What is the effective receptive field of the final output pixel relative to the input?\n\n• A) $3 \\times 3$\n• B) $5 \\times 5$\n• C) $6 \\times 6$\n• D) $\\square \\times \\square$"
+    },
+    {
+     "day": 5,
+     "number": 15,
+     "paper_label": "National Finals, Theory",
+     "title": "Backprop: Vanishing Gradients",
+     "task_type": "written",
+     "problem": "Why did researchers switch from Sigmoid activation to ReLU for deep networks?\n\n• A) ReLU is differentiable everywhere.\n• B) Sigmoid derivatives are always $< 0.25$, causing gradients to vanish as they multiply through many layers.\n• C) Sigmoid is not zero-centered.\n• D) ReLU prevents the exploding gradient problem."
+    },
+    {
+     "day": 5,
+     "number": 16,
+     "paper_label": "National Finals, Theory",
+     "title": "Batch Normalization: Train vs. Test",
+     "task_type": "written",
+     "problem": "How does Batch Normalization behave differently during Inference (Testing) compared to Training?\n\n• A) It uses the batch statistics (mean/variance) of the current test batch.\n• B) It uses the fixed \"Running Mean\" and \"Running Variance\" accumulated during training.\n• C) It turns off completely.\n• D) It normalizes by the instance mean (Instance Norm)."
+    },
+    {
+     "day": 5,
+     "number": 17,
+     "paper_label": "National Finals, Theory",
+     "title": "Architectures: ResNet Skip Connection",
+     "task_type": "written",
+     "problem": "Mathematically, what does the ResNet block $y = F(x) + x$ allow the gradient to do during backpropagation?\n\n• A) It forces the gradient to go through $F(x)$.\n• B) It allows the gradient to bypass $F(x)$ and flow directly to the previous layer.\n• C) It squares the gradient, preventing it from vanishing.\n• D) It acts as a regularizer, forcing weights to be small."
+    },
+    {
+     "day": 5,
+     "number": 18,
+     "paper_label": "National Finals, Theory",
+     "title": "Complexity: Self-Attention Memory",
+     "task_type": "written",
+     "problem": "If you double the input sequence length from $N = 512$ to $N = 1024$ in a Transformer, how does the memory required for the Attention Matrix change?\n\n• A) It doubles ($2x$).\n• B) It quadruples ($4x$).\n• C) It stays the same.\n• D) It increases by $N$."
+    },
+    {
+     "day": 5,
+     "number": 19,
+     "paper_label": "National Finals, Theory",
+     "title": "Regularization: Dropout",
+     "task_type": "written",
+     "problem": "You train with Dropout ($p = 0.5$). If a neuron's output is $x$ during training, what should you do to the weights during Inference to maintain the same expected magnitude? (Assuming standard implementation).\n\n• A) Multiply weights by 0.5.\n• B) Multiply weights by 2.\n• C) Do nothing.\n• D) Set weights to 0."
+    },
+    {
+     "day": 5,
+     "number": 20,
+     "paper_label": "National Finals, Theory",
+     "title": "Pooling: Invariance",
+     "task_type": "written",
+     "problem": "What specific property does Max Pooling introduce to a CNN?\n\n• A) Rotational Invariance.\n• B) Small Translation Invariance.\n• C) Color Invariance.\n• D) Scale Invariance."
+    },
+    {
+     "day": 5,
+     "number": 21,
+     "paper_label": "National Finals, Theory",
+     "title": "Sampling Math: Temperature Scaling",
+     "task_type": "written",
+     "problem": "You have an LLM outputting raw logits $= [1.0, 3.0]$ for two tokens (\"Cat\", \"Dog\"). You apply Temperature Sampling with $T = 0.5$. What happens to the probability distribution after Softmax?\n\n• A) The probabilities become closer to uniform (50/50).\n• B) The probability of \"Dog\" (the higher logit) increases significantly, making the model more confident.\n• C) The probability of \"Dog\" decreases.\n• D) The order flips; \"Cat\" becomes the most likely token."
+    },
+    {
+     "day": 5,
+     "number": 22,
+     "paper_label": "National Finals, Theory",
+     "title": "Transformer Mechanics: Positional Encodings",
+     "task_type": "written",
+     "problem": "Why must a Transformer add \"Positional Encodings\" to the input embeddings?\n\n• A) Because the Self-Attention mechanism is permutation invariant (it treats \"The dog bit the man\" and \"The man bit the dog\" identically without them).\n• B) Because the embeddings are too small to capture meaning.\n• C) Because the gradients vanish without them.\n• D) To prevent the model from overfitting to specific sentence lengths."
+    },
+    {
+     "day": 5,
+     "number": 23,
+     "paper_label": "National Finals, Theory",
+     "title": "LLM Training: Instruction Tuning",
+     "task_type": "written",
+     "problem": "Pre-training an LLM on the \"Pile\" teaches it to predict the next token. What specific training phase teaches it to follow user commands like \"Summarize this text\"?\n\n• A) Reinforcement Learning from Human Feedback (RLHF).\n• B) Supervised Fine-Tuning (SFT) / Instruction Tuning.\n• C) Contrastive Learning.\n• D) Masked Language Modeling."
+    },
+    {
+     "day": 5,
+     "number": 24,
+     "paper_label": "National Finals, Theory",
+     "title": "RLHF: Reward Hacking",
+     "task_type": "written",
+     "problem": "In RLHF, if you optimize the LLM against a learned Reward Model for too many steps without regularization, the LLM starts outputting nonsense that scores highly. This is an example of:\n\n• A) Mode Collapse.\n• B) Goodhart's Law (Reward Hacking).\n• C) The Vanishing Gradient Problem.\n• D) Catastrophic Forgetting."
+    },
+    {
+     "day": 5,
+     "number": 25,
+     "paper_label": "National Finals, Theory",
+     "title": "Adversarial Attacks: Gradient Method",
+     "task_type": "written",
+     "problem": "A \"White Box\" adversarial attack (like FGSM) tricks an image classifier into seeing a Panda as a Gibbon. How is the noise generated?\n\n• A) By randomizing pixels until the class changes.\n• B) By calculating the gradient of the Loss with respect to the Input Image and stepping up the gradient (maximizing loss).\n• C) By calculating the gradient of the Loss with respect to the Weights and stepping down.\n• D) By inverting the softmax layer."
+    },
+    {
+     "day": 5,
+     "number": 26,
+     "paper_label": "National Finals, Theory",
+     "title": "Diffusion Models: The Forward Process",
+     "task_type": "written",
+     "problem": "In a Denoising Diffusion Probabilistic Model (DDPM), what is the mathematical limit of the Forward Process ($\\square$) as time $t \\to \\infty$?\n\n• A) The image becomes a perfect reconstruction of the input.\n• B) The image becomes a pure Isotropic Gaussian Noise distribution $\\mathcal{N}(0, I)$.\n• C) The image becomes a latent vector of dimension $\\square$.\n• D) The image becomes zero (black)."
+    },
+    {
+     "day": 5,
+     "number": 27,
+     "paper_label": "National Finals, Theory",
+     "title": "Tokenization: Byte Pair Encoding (BPE)",
+     "task_type": "written",
+     "problem": "How does the BPE algorithm decide which characters to merge into a single token (e.g., merging 't' and 'h' into 'th')?\n\n• A) It uses a pre-trained neural network to find semantic meaning.\n• B) It merges the pair of tokens that appears most frequently in the corpus.\n• C) It merges tokens randomly to increase diversity.\n• D) It merges tokens based on English grammar rules."
+    },
+    {
+     "day": 5,
+     "number": 28,
+     "paper_label": "National Finals, Theory",
+     "title": "RAG: Retrieval Augmented Generation",
+     "task_type": "written",
+     "problem": "You are building a RAG system. The \"Retriever\" finds relevant documents. What does the \"Generator\" (LLM) do with them?\n\n• A) It retrains its weights on the documents for one epoch.\n• B) It takes the documents as input context (in the prompt) and answers the user's question.\n• C) It calculates the cosine similarity between the documents and the weights.\n• D) It compresses the documents into a vector database."
+    },
+    {
+     "day": 5,
+     "number": 29,
+     "paper_label": "National Finals, Theory",
+     "title": "Fairness: Equalized Odds",
+     "task_type": "written",
+     "problem": "• Metric A: The model approves loans for 50% of Men and 50% of Women.\n• Metric B: The model approves loans for 80% of qualified Men and 80% of qualified Women.\n\nWhich metric corresponds to Equalized Odds?\n\n• A) Metric A.\n• B) Metric B.\n• C) Both.\n• D) Neither."
+    },
+    {
+     "day": 5,
+     "number": 30,
+     "paper_label": "National Finals, Theory",
+     "title": "RNN vs Transformer: Parallelism",
+     "task_type": "written",
+     "problem": "Why can Transformers be trained much faster than Recurrent Neural Networks (RNNs/LSTMs) on massive datasets?\n\n• A) Transformers have fewer parameters.\n• B) RNNs must process tokens sequentially (step $t$ depends on step $t - 1$), whereas Transformers process the entire sequence in parallel.\n• C) Transformers do not use Backpropagation.\n• D) RNNs cannot use GPUs."
     }
    ]
   }

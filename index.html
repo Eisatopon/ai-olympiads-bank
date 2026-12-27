@@ -80,7 +80,7 @@
     --ioai: #b7791f; --ioai-ink: #7a4f12; --ioai-tint: #f8ecd6;
     --nat: #1d4ed8; --nat-ink: #1e3a8a; --nat-tint: #e0e8fb;
 }
-.f-ioai { --f: var(--ioai); --f-ink: var(--ioai-ink); --f-tint: var(--ioai-tint); }
+[class*="f-"].problem, .f-ioai { --f: var(--ioai); --f-ink: var(--ioai-ink); --f-tint: var(--ioai-tint); }
 
 /* ==========================================================
    Base
@@ -839,7 +839,7 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-oai-fig-3';
+const DATA_VERSION = '20261227-theory-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
 const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe' };
@@ -1875,17 +1875,20 @@ const ORGANISERS = {
     ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
-function organiserOf(key, year) {
-    return ORGANISERS[key] || null;
+// HAIO papers published in Hungarian only (the theory rounds): the English text is our translation.
+const HAIO_TRANSLATED = new Set(['2025.3', '2025.4', '2026.5', '2026.6']);
+function organiserOf(key, year, day) {
+    const o = ORGANISERS[key] || null;
+    return o && key === 'haio' && HAIO_TRANSLATED.has(`${year}.${day}`) ? [...o.slice(0, 5), 'translated'] : o;
 }
 // CC BY 4.0 asks for credit, a link to the licence and a note of the changes made.
 // o[5]: the changes made, when not only formatting (e.g. 'translated from Polish').
 function creditText(p) {
-    const o = organiserOf(p.country, p.year);
+    const o = organiserOf(p.country, p.year, p.day);
     return o ? `© ${o[1]}${o[2] ? `, ${o[2]}` : ''}${o[2] ? ` · adapted (${o[5] || 'formatting only'})` : ''}` : '';
 }
 function creditHtml(p) {
-    const o = organiserOf(p.country, p.year);
+    const o = organiserOf(p.country, p.year, p.day);
     if (!o) return '';
     const who = o[4] ? `<a href="${esc(o[4])}" target="_blank" rel="noopener">${esc(o[1])}</a>` : esc(o[1]);
     const lic = o[2] ? (o[3] ? `, <a href="${esc(o[3])}" target="_blank" rel="noopener">${esc(o[2])}</a>` : `, ${esc(o[2])}`) + ` · adapted (${esc(o[5] || 'formatting only')})` : '';
@@ -2676,7 +2679,16 @@ function focusProblem() {
     const card = focusUid && document.getElementById('p-' + focusUid);
     if (!card) return;
     card.classList.add('p-focus');
-    card.scrollIntoView({block: 'start'});
+    // Cards off screen have estimated heights: jump (no smooth scrolling) and correct until the card stays in place, or the visitor scrolls.
+    let left = 12, stop = false;
+    const quit = () => { stop = true; };
+    for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, quit, {once: true, passive: true});
+    const settle = () => {
+        if (stop || !left--) return;
+        if (Math.abs(card.getBoundingClientRect().top) > 4) card.scrollIntoView({block: 'start', behavior: 'instant'});
+        setTimeout(settle, 250);
+    };
+    settle();
 }
 
 
@@ -3208,7 +3220,7 @@ async function init() {
     // Topics and source notes are attached while each collection is normalised, so wait for them here.
     await Promise.all([metadataReady, manifestReady]);
     await refresh();
-    if (focusUid) { focusProblem(); setTimeout(focusProblem, 1500); }
+    if (focusUid) { focusProblem(); }
 
     // Without the manifest the grid needs every collection, so fall back to loading them all.
     const rest = manifest ? [] : COUNTRIES.map(c => c.key).filter(k => !cache.has(k) && !inflight.has(k));
