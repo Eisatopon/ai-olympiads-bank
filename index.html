@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -571,6 +571,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "olympiad problems",
     "Hungarian AI Olympiad (HAIO)",
     "IOAI Philippines National Selection (IOAIPH)",
+    "Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
    "creator": {
@@ -589,6 +590,9 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "isBasedOn": [
     "https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad",
     "https://github.com/ioaiph/2026",
+    "https://github.com/OlimpiadaAI/I-OlimpiadaAI",
+    "https://github.com/OlimpiadaAI/II-OlimpiadaAI",
+    "https://github.com/OlimpiadaAI/III-OlimpiadaAI",
     "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
     "https://github.com/IOAI-isc/IOAI-2026"
@@ -835,10 +839,10 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-ioaiph-1';
+const DATA_VERSION = '20261227-oai-2';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
@@ -846,6 +850,7 @@ const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: k
 const COUNTRIES = [
     { key: 'haio', name: 'Hungary', flag: '🇭🇺', file: 'HAIO-problems.json', kind: 'years', scope: 'national', full: 'Hungarian AI Olympiad (HAIO, Magyar MI Diákolimpia): Summer Online Qualifier, Summer National Finals, Summer Camp Selection and Winter National Selection (2024–)' },
     { key: 'ioaiph', name: 'Philippines', flag: '🇵🇭', file: 'IOAIPH-problems.json', kind: 'years', scope: 'national', full: 'IOAI Philippines National Selection (IOAIPH): Semi-Finals, National Finals and Team Selection (2026–)' },
+    { key: 'oai', name: 'Poland', flag: '🇵🇱', file: 'OAI-problems.json', kind: 'years', scope: 'national', full: 'Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji): Stage I, Stage II and Final (2024–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
 COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -1866,6 +1871,7 @@ function safeSourceUrl(value) {
 const ORGANISERS = {
     // [organiser, short credit, licence, licence URL, source URL]
     ioai: ['the International Olympiad in Artificial Intelligence (IOAI)', 'IOAI', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://ioai-official.org/'],
+    oai: ['the Polish Artificial Intelligence Olympiad (OAI, University of Wrocław)', 'OAI (Poland)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://www.oai.edu.pl/', 'translated'],
     ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
@@ -1873,15 +1879,16 @@ function organiserOf(key, year) {
     return ORGANISERS[key] || null;
 }
 // CC BY 4.0 asks for credit, a link to the licence and a note of the changes made.
+// o[5]: the changes made, when not only formatting (e.g. 'translated from Polish').
 function creditText(p) {
     const o = organiserOf(p.country, p.year);
-    return o ? `© ${o[1]}${o[2] ? `, ${o[2]}` : ''}${o[2] ? ' · adapted (formatting only)' : ''}` : '';
+    return o ? `© ${o[1]}${o[2] ? `, ${o[2]}` : ''}${o[2] ? ` · adapted (${o[5] || 'formatting only'})` : ''}` : '';
 }
 function creditHtml(p) {
     const o = organiserOf(p.country, p.year);
     if (!o) return '';
     const who = o[4] ? `<a href="${esc(o[4])}" target="_blank" rel="noopener">${esc(o[1])}</a>` : esc(o[1]);
-    const lic = o[2] ? (o[3] ? `, <a href="${esc(o[3])}" target="_blank" rel="noopener">${esc(o[2])}</a>` : `, ${esc(o[2])}`) + ' · adapted (formatting only)' : '';
+    const lic = o[2] ? (o[3] ? `, <a href="${esc(o[3])}" target="_blank" rel="noopener">${esc(o[2])}</a>` : `, ${esc(o[2])}`) + ` · adapted (${esc(o[5] || 'formatting only')})` : '';
     return `<p class="p-credit">© ${who}${lic}</p>`;
 }
 function provenanceHtml(p, print = false) {
