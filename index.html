@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); USA–North America AI Olympiad (USAAIO); Northern Eurasia Olympiad in Artificial Intelligence (NEOAI); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Malaysia AI Olympiad (MAIO); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); USA–North America AI Olympiad (USAAIO); Northern Eurasia Olympiad in Artificial Intelligence (NEOAI); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -571,6 +571,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "olympiad problems",
     "Hungarian AI Olympiad (HAIO)",
     "IOAI Philippines National Selection (IOAIPH)",
+    "Malaysia AI Olympiad (MAIO)",
     "Fizmat AI Olympiad (FAIO, Kazakhstan)",
     "OBOIA, AI olympiad of NOIC - IA (Brazil)",
     "Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji)",
@@ -594,6 +595,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "isBasedOn": [
     "https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad",
     "https://github.com/ioaiph/2026",
+    "https://aiolympiad.my/past-problems",
     "https://github.com/faio-official/faio-2024",
     "https://github.com/faio-official/faio-2025",
     "https://github.com/faio-official/faio-2026",
@@ -849,10 +851,10 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261228-usaaio-1';
+const DATA_VERSION = '20261228-maio-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas', neoai: 'world', usaaio: 'americas' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas', neoai: 'world', usaaio: 'americas', maio: 'asia' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
@@ -860,6 +862,7 @@ const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: k
 const COUNTRIES = [
     { key: 'haio', name: 'Hungary', flag: '🇭🇺', file: 'HAIO-problems.json', kind: 'years', scope: 'national', full: 'Hungarian AI Olympiad (HAIO, Magyar MI Diákolimpia): Summer Online Qualifier, Summer National Finals, Summer Camp Selection and Winter National Selection (2024–)' },
     { key: 'ioaiph', name: 'Philippines', flag: '🇵🇭', file: 'IOAIPH-problems.json', kind: 'years', scope: 'national', full: 'IOAI Philippines National Selection (IOAIPH): Semi-Finals, National Finals and Team Selection (2026–)' },
+    { key: 'maio', name: 'Malaysia', flag: '🇲🇾', file: 'MAIO-problems.json', kind: 'years', scope: 'national', full: 'Malaysia AI Olympiad (MAIO) and the Malaysian IOAI Training and Selection Programme (2025–)' },
     { key: 'faio', name: 'Kazakhstan', flag: '🇰🇿', file: 'FAIO-problems.json', kind: 'years', scope: 'national', full: 'Fizmat AI Olympiad (FAIO), Kazakhstan: Qualification Round and Finals (2024–)' },
     { key: 'oboia', name: 'Brazil', flag: '🇧🇷', file: 'OBOIA-problems.json', kind: 'years', scope: 'national', full: 'OBOIA, the online artificial-intelligence olympiad of the student group NOIC - IA, Brazil (not the state olympiad) (2026–)' },
     { key: 'oai', name: 'Poland', flag: '🇵🇱', file: 'OAI-problems.json', kind: 'years', scope: 'national', full: 'Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji): Stage I, Stage II and Final (2024–)' },
@@ -1897,6 +1900,7 @@ const ORGANISERS = {
     // Written permission (27 Dec 2026): this exact line, with the link, on every task.
     usaaio: ['the USA–North America AI Olympiad (USAAIO)', 'USA–North America AI Olympiad (USAAIO)', '', '', 'https://usaaio.org', 'permission'],
     neoai: ['the Northern Eurasia Olympiad in Artificial Intelligence (NEOAI, Central University)', 'NEOAI (Central University)', 'MIT', 'https://github.com/open-cu/neoai-2025/blob/main/LICENSE', 'https://cu.ru/olympiad/events/neoai'],
+    maio: ['the Malaysia AI Olympiad (MAIO)', 'Malaysia AI Olympiad (MAIO)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://aiolympiad.my/past-problems'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
 // HAIO papers published in Hungarian only (the theory rounds): the English text is our translation.
