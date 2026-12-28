@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); Northern Eurasia Olympiad in Artificial Intelligence (NEOAI); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); USA–North America AI Olympiad (USAAIO); Northern Eurasia Olympiad in Artificial Intelligence (NEOAI); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -574,6 +574,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "Fizmat AI Olympiad (FAIO, Kazakhstan)",
     "OBOIA, AI olympiad of NOIC - IA (Brazil)",
     "Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji)",
+    "USA–North America AI Olympiad (USAAIO)",
     "Northern Eurasia Olympiad in Artificial Intelligence (NEOAI)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
@@ -600,6 +601,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "https://github.com/OlimpiadaAI/I-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/II-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/III-OlimpiadaAI",
+    "https://www.usaaio.org/usa-na-aio/past-problems",
     "https://github.com/open-cu/neoai-2025",
     "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
@@ -847,10 +849,10 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261228-neoai-1';
+const DATA_VERSION = '20261228-usaaio-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas', neoai: 'world' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas', neoai: 'world', usaaio: 'americas' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
@@ -861,6 +863,7 @@ const COUNTRIES = [
     { key: 'faio', name: 'Kazakhstan', flag: '🇰🇿', file: 'FAIO-problems.json', kind: 'years', scope: 'national', full: 'Fizmat AI Olympiad (FAIO), Kazakhstan: Qualification Round and Finals (2024–)' },
     { key: 'oboia', name: 'Brazil', flag: '🇧🇷', file: 'OBOIA-problems.json', kind: 'years', scope: 'national', full: 'OBOIA, the online artificial-intelligence olympiad of the student group NOIC - IA, Brazil (not the state olympiad) (2026–)' },
     { key: 'oai', name: 'Poland', flag: '🇵🇱', file: 'OAI-problems.json', kind: 'years', scope: 'national', full: 'Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji): Stage I, Stage II and Final (2024–)' },
+    { key: 'usaaio', name: 'USA & Canada', flag: '🇺🇸', file: 'USAAIO-problems.json', kind: 'years', scope: 'national', full: 'USA–North America AI Olympiad (USAAIO, USA-NA-AIO), Rounds 1 and 2 (2025–)' },
     { key: 'neoai', name: 'NEOAI', flag: '🌏', file: 'NEOAI-problems.json', kind: 'years', scope: 'regional', full: 'Northern Eurasia Olympiad in Artificial Intelligence (NEOAI), Central University, Moscow (2025–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
@@ -1042,11 +1045,12 @@ const FIG_ONLY_RE = /^(https?:\/\/\S+?\.(?:png|jpe?g|gif|webp|svg))$/i;
 const FENCE_RE = /^```([^`\n]*)\n([\s\S]*?)\n```[ \t]*$/gm;
 // Inline code `like_this()` (MathJax skips <code>); **bold** and *italic* emphasis as printed, outside code and math.
 // A literal asterisk is written \* in the transcriptions.
-const emphasis = s => s.replace(/\\\*/g, '\u0001').replace(/~~([^~\n$]+)~~/g, '<del>$1</del>').replace(/\*\*([^*\n$]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(“"])\*([^*\s$][^*\n$]*?)\*(?=[\s.,;:!?)”"]|$)/g, '$1<i>$2</i>').replace(/\u0001/g, '*');
-// Code spans are set aside first, so that bold or italic text may contain them (**Input (`test.csv`):**).
+const emphasis = s => s.replace(/\\\*/g, '\u0001').replace(/~~([^~\n$]+)~~/g, '<del>$1</del>').replace(/\*\*\*([^*\n]+)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(?!\s)((?:[^*]|\*(?!\*))+?)(?<!\s)\*\*/g, '<b>$1</b>').replace(/(^|[\s(“"])\*([^*\s$][^*\n$]*?)\*(?=[\s.,;:!?)”"]|$)/g, '$1<i>$2</i>').replace(/\u0001/g, '*');
+// Code spans and formulas are set aside first, so that bold or italic text may contain them (**Input (`test.csv`):**, **Compute $A$.**).
+const HOLD_RE = /`[^`\n]+`|\\\$|\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])+\$/g;
 const inlineCode = x => {
-    const codes = [];
-    return emphasis(x.replace(/`([^`\n]+)`/g, (m, c) => `\u0004${codes.push(c) - 1}\u0004`)).replace(/\u0004(\d+)\u0004/g, (m, i) => `<code>${codes[+i]}</code>`);
+    const held = [];
+    return emphasis(x.replace(HOLD_RE, m => `\u0004${held.push(m[0] === '`' ? `<code>${m.slice(1, -1)}</code>` : m) - 1}\u0004`)).replace(/\u0004(\d+)\u0004/g, (m, i) => held[+i]);
 };
 // A table as printed (Markdown pipe table): a paragraph of lines | a | b |, the second line | --- | --- |.
 function tableRows(raw) {
@@ -1890,6 +1894,8 @@ const ORGANISERS = {
     ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
     faio: ['the Fizmat AI Olympiad (FAIO, Kazakhstan)', 'FAIO', 'Apache-2.0', 'https://github.com/faio-official/faio-2026/blob/main/LICENSE', 'https://faio.kz/'],
     oboia: ['OBOIA (NOIC - IA, Brazil)', 'NOIC - IA', 'MIT', 'https://github.com/NOIC-IA/oboia/blob/main/LICENSE', 'https://github.com/NOIC-IA/oboia'],
+    // Written permission (27 Dec 2026): this exact line, with the link, on every task.
+    usaaio: ['the USA–North America AI Olympiad (USAAIO)', 'USA–North America AI Olympiad (USAAIO)', '', '', 'https://usaaio.org', 'permission'],
     neoai: ['the Northern Eurasia Olympiad in Artificial Intelligence (NEOAI, Central University)', 'NEOAI (Central University)', 'MIT', 'https://github.com/open-cu/neoai-2025/blob/main/LICENSE', 'https://cu.ru/olympiad/events/neoai'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
@@ -1903,12 +1909,16 @@ function organiserOf(key, year, day) {
 // o[5]: the changes made, when not only formatting (e.g. 'translated from Polish').
 function creditText(p) {
     const o = organiserOf(p.country, p.year, p.day);
+    if (o && o[5] === 'permission') return `© ${o[1]}. Reproduced with permission.`;
     return o ? `© ${o[1]}${o[2] ? `, ${o[2]}` : ''}${o[2] ? ` · adapted (${o[5] || 'formatting only'})` : ''}` : '';
 }
+// Rows reproduced by written permission carry the credit line on every task, not once per page.
+const creditOnCard = p => (ORGANISERS[p.country] || [])[5] === 'permission';
 function creditHtml(p) {
     const o = organiserOf(p.country, p.year, p.day);
     if (!o) return '';
     const who = o[4] ? `<a href="${esc(o[4])}" target="_blank" rel="noopener">${esc(o[1])}</a>` : esc(o[1]);
+    if (o[5] === 'permission') return `<p class="p-credit">© ${who}. Reproduced with permission.</p>`;
     const lic = o[2] ? (o[3] ? `, <a href="${esc(o[3])}" target="_blank" rel="noopener">${esc(o[2])}</a>` : `, ${esc(o[2])}`) + ` · adapted (${esc(o[5] || 'formatting only')})` : '';
     return `<p class="p-credit">© ${who}${lic}</p>`;
 }
@@ -1935,7 +1945,7 @@ function provenanceHtml(p, print = false) {
         && candidate.source_format === 'Reworded secondary HTML archive by John Scholes'
         && sameStatement(candidate, p.text) && source;
     const sourceDownload = checked && safeSourceUrl(candidate.source_download_url);
-    const originalLink = sourceDownload ? ` <a href="${esc(sourceDownload)}" target="_blank" rel="noopener noreferrer">${candidate.source_download_kind === 'statements_only' ? 'Statements PDF (no solutions)' : candidate.source_download_kind === 'notebook' ? 'Original notebook (statement and baseline code)' : candidate.source_download_kind === 'markdown' ? 'Original statement (Markdown)' : candidate.source_format === 'doc' ? 'Original document (Word)' : 'Original PDF'}</a>.` : '';
+    const originalLink = sourceDownload ? ` <a href="${esc(sourceDownload)}" target="_blank" rel="noopener noreferrer">${candidate.source_download_kind === 'statements_only' ? 'Statements PDF (no solutions)' : candidate.source_download_kind === 'notebook' ? 'Original notebook (statement and baseline code)' : candidate.source_download_kind === 'page' ? 'Official past problems page' : candidate.source_download_kind === 'markdown' ? 'Original statement (Markdown)' : candidate.source_format === 'doc' ? 'Original document (Word)' : 'Original PDF'}</a>.` : '';
     const editedChecked = checked && !archiveChecked && candidate.original_wording_verified === false;
     // A statement taken from a secondary compilation never gets an original-source badge.
     const secondary = checked && /compilation/i.test(candidate.source_format || '');
@@ -2078,7 +2088,7 @@ function problemHtml(p) {
             </div>
         </div>
         ${p.textEl ? `<div class="lang-sw" role="group" aria-label="Language of the statement"><button type="button" class="btn btn-sm" data-lang="en">EN</button><button type="button" class="btn btn-sm" data-lang="el">${p.origLang === 'el' || !p.origLang ? 'ΕΛ' : esc(p.origLang.toUpperCase())}</button></div><div class="statement st-en">${bodyHtml(p.text, p)}</div><div class="statement st-el" lang="${esc(p.origLang || 'el')}">${bodyHtml(p.textEl, p)}</div>` : `<div class="statement">${bodyHtml(p.text, p)}</div>`}
-        ${provenanceHtml(p)}
+        ${creditOnCard(p) ? creditHtml(p) : ''}${provenanceHtml(p)}
         ${dnaHtml(p)}
     </article>`;
 }
@@ -2216,7 +2226,7 @@ function renderResults() {
 
     const singleGroup = state.country && state.year !== null;
     if (singleGroup) {
-        if (shown.length) html += creditHtml(shown[0]);
+        if (shown.length && !creditOnCard(shown[0])) html += creditHtml(shown[0]);
         html += shown.map(problemHtml).join('');
     } else {
         let cur = null;
@@ -2729,22 +2739,20 @@ function texText(x) {
 }
 function texInline(x) {
     // **bold** and *italic* as in the statements; everything else escaped.
-    return texText(x).replace(/\\textasciitilde\{\}\\textasciitilde\{\}(.+?)\\textasciitilde\{\}\\textasciitilde\{\}/g, '\\sout{$1}').replace(/\*\*([^*\n]+)\*\*/g, '\\textbf{$1}').replace(/(^|[\s(“"])\*([^*\s][^*\n]*?)\*(?=[\s.,;:!?)”"]|$)/g, '$1\\textit{$2}');
+    return texText(x).replace(/\\textasciitilde\{\}\\textasciitilde\{\}(.+?)\\textasciitilde\{\}\\textasciitilde\{\}/g, '\\sout{$1}').replace(/\*\*\*([^*\n]+)\*\*\*/g, '\\textbf{\\textit{$1}}').replace(/\*\*(?!\s)((?:[^*]|\*(?!\*))+?)(?<!\s)\*\*/g, '\\textbf{$1}').replace(/(^|[\s(“"])\*([^*\s][^*\n]*?)\*(?=[\s.,;:!?)”"]|$)/g, '$1\\textit{$2}');
 }
 function texProse(s) {
-    // Inline `code` first (it may hold $ or #), then formulas in the rest.
-    return String(s).split(/(`[^`\n]+`)/).map((part, i) => {
-        if (i % 2) return `\\texttt{${texText(part.slice(1, -1))}}`;
-        let out = '', last = 0;
-        for (const m of part.matchAll(TEX_MATH_RE)) {
-            out += texInline(part.slice(last, m.index));
-            // A line break followed by "[" would be read as \\[length] by LaTeX.
-            const math = m[0].replace(/\\\\(\s*)\[/g, '\\\\{}$1[');
-            out += m[0] === '\\$' ? m[0] : math.startsWith('$$') ? `\\[${math.slice(2, -2)}\\]` : math;
-            last = m.index + m[0].length;
-        }
-        return out + texInline(part.slice(last));
-    }).join('').replace(/^[•◦▪] +/gm, '\\textbullet{} ');
+    // Inline `code` first (it may hold $ or #), then formulas; both are set aside, so that bold text may contain them.
+    const held = [], hold = t => `\u0005${held.push(t) - 1}\u0005`;
+    const rest = String(s).replace(/`([^`\n]+)`/g, (m, c) => hold(`\\texttt{${texText(c)}}`)).replace(TEX_MATH_RE, m => {
+        if (m === '\\$') return hold(m);
+        // A line break followed by "[" would be read as \\[length] by LaTeX.
+        const math = m.replace(/\\\\(\s*)\[/g, '\\\\{}$1[');
+        return hold(math.startsWith('$$') ? `\\[${math.slice(2, -2)}\\]` : math);
+    });
+    let out = texInline(rest);
+    for (let k = 0; k < 2; k++) out = out.replace(/\u0005(\d+)\u0005/g, (m, i) => held[+i]);
+    return out.replace(/^[•◦▪] +/gm, '\\textbullet{} ');
 }
 function texStatement(text) {
     const figs = [];
