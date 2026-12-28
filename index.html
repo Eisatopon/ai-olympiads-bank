@@ -563,7 +563,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
    "@type": "Dataset",
    "@id": "https://talos.eisatopon.gr/#dataset",
    "name": "Talos – World Artificial Intelligence Olympiads Bank",
-   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); International Olympiad in Artificial Intelligence (IOAI).",
+   "description": "Artificial-intelligence olympiad tasks in English, task statements only (the task, the data, the output format, the scoring and the limits; no solutions, notebooks, model weights or datasets), 2024–2026, from the official archives of the organisers. Competitions: Hungarian AI Olympiad (HAIO); IOAI Philippines National Selection (IOAIPH); Fizmat AI Olympiad (FAIO, Kazakhstan); OBOIA, AI olympiad of NOIC - IA (Brazil); Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji); Northern Eurasia Olympiad in Artificial Intelligence (NEOAI); International Olympiad in Artificial Intelligence (IOAI).",
    "url": "https://talos.eisatopon.gr/",
    "keywords": [
     "artificial intelligence",
@@ -574,6 +574,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "Fizmat AI Olympiad (FAIO, Kazakhstan)",
     "OBOIA, AI olympiad of NOIC - IA (Brazil)",
     "Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji)",
+    "Northern Eurasia Olympiad in Artificial Intelligence (NEOAI)",
     "International Olympiad in Artificial Intelligence (IOAI)"
    ],
    "creator": {
@@ -599,6 +600,7 @@ dialog p { color: var(--muted); font-size: .92rem; }
     "https://github.com/OlimpiadaAI/I-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/II-OlimpiadaAI",
     "https://github.com/OlimpiadaAI/III-OlimpiadaAI",
+    "https://github.com/open-cu/neoai-2025",
     "https://github.com/IOAI-Official/IOAI-2024",
     "https://github.com/IOAI-isc/IOAI-2025",
     "https://github.com/IOAI-isc/IOAI-2026"
@@ -845,10 +847,10 @@ const BASE = './';
 // Figures are linked inside the statements with their published raw URL; a local copy shows its own images/.
 const RAW = 'https://raw.githubusercontent.com/Eisatopon/ai-olympiads-bank/main/';
 // Bump on every data change so browsers never mix old and new files.
-const DATA_VERSION = '20261227-faio-1';
+const DATA_VERSION = '20261228-neoai-1';
 const FIRST = 2024, LAST = 2026;
 const REGIONS = [['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania'], ['world', 'World'], ['other', 'Other']];
-const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas' };
+const REGION_OF = { ioai: 'world', haio: 'europe', ioaiph: 'asia', oai: 'europe', faio: 'asia', oboia: 'americas', neoai: 'world' };
 const regionOf = key => REGION_OF[key] || 'other';
 const PAGE = 20;
 const STORAGE_KEY = 'eisatopon-ai:set:v1';  // same origin as the other banks: keep the keys apart
@@ -859,6 +861,7 @@ const COUNTRIES = [
     { key: 'faio', name: 'Kazakhstan', flag: '🇰🇿', file: 'FAIO-problems.json', kind: 'years', scope: 'national', full: 'Fizmat AI Olympiad (FAIO), Kazakhstan: Qualification Round and Finals (2024–)' },
     { key: 'oboia', name: 'Brazil', flag: '🇧🇷', file: 'OBOIA-problems.json', kind: 'years', scope: 'national', full: 'OBOIA, the online artificial-intelligence olympiad of the student group NOIC - IA, Brazil (not the state olympiad) (2026–)' },
     { key: 'oai', name: 'Poland', flag: '🇵🇱', file: 'OAI-problems.json', kind: 'years', scope: 'national', full: 'Polish Artificial Intelligence Olympiad (OAI, Olimpiada Sztucznej Inteligencji): Stage I, Stage II and Final (2024–)' },
+    { key: 'neoai', name: 'NEOAI', flag: '🌏', file: 'NEOAI-problems.json', kind: 'years', scope: 'regional', full: 'Northern Eurasia Olympiad in Artificial Intelligence (NEOAI), Central University, Moscow (2025–)' },
     { key: 'ioai', name: 'IOAI', flag: '🌐', file: 'IOAI-problems.json', kind: 'years', scope: 'international', full: 'International Olympiad in Artificial Intelligence (IOAI): Individual Contest, At-Home Round and GAITE Contest (2025–), Scientific Round, on-site stage (2024)' },
 ];
 COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -1887,6 +1890,7 @@ const ORGANISERS = {
     ioaiph: ['IOAI Philippines (Ateneo BUILD, Ateneo de Manila University)', 'IOAI Philippines', 'MIT', 'https://github.com/ioaiph/2026/blob/main/LICENSE', 'https://ioaiph.org/'],
     faio: ['the Fizmat AI Olympiad (FAIO, Kazakhstan)', 'FAIO', 'Apache-2.0', 'https://github.com/faio-official/faio-2026/blob/main/LICENSE', 'https://faio.kz/'],
     oboia: ['OBOIA (NOIC - IA, Brazil)', 'NOIC - IA', 'MIT', 'https://github.com/NOIC-IA/oboia/blob/main/LICENSE', 'https://github.com/NOIC-IA/oboia'],
+    neoai: ['the Northern Eurasia Olympiad in Artificial Intelligence (NEOAI, Central University)', 'NEOAI (Central University)', 'MIT', 'https://github.com/open-cu/neoai-2025/blob/main/LICENSE', 'https://cu.ru/olympiad/events/neoai'],
     haio: ['the Hungarian AI Olympiad (HAIO, ELTE Faculty of Informatics)', 'HAIO (Tamás Takács)', 'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'https://github.com/Hungarian-AI-Olympiad/HAIO-Hungarian-AI-Olympiad']
 };
 // HAIO papers published in Hungarian only (the theory rounds): the English text is our translation.
